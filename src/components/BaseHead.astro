@@ -3,17 +3,24 @@
 // all pages through the use of the <BaseHead /> component.
 import nunitoSansUrl from "@assets/fonts/NunitoSans.woff2?url";
 import { SITE_TITLE } from "@consts";
+import { getImage } from "astro:assets";
 import "@styles/global.css";
 
 interface Props {
   title: string;
   description: string;
-  image?: string;
+  image?: ImageMetadata;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = "/favicon.png" } = Astro.props;
+const { title, description, image } = Astro.props;
+
+const imagePath = image
+  ? (await getImage({ src: image, width: 512, height: 512, format: "jpeg" })).src
+  : "/icon-512.png";
+
+const imageURL = new URL(imagePath, Astro.site);
 
 const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} | ${SITE_TITLE}`;
 ---
@@ -43,18 +50,18 @@ const fullTitle = title === SITE_TITLE ? SITE_TITLE : `${title} | ${SITE_TITLE}`
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:site_name" content={SITE_TITLE} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={imageURL} />
 <meta property="og:locale" content="en_US" />
 <meta property="og:author" content="Leander Furumo" />
 
 <!-- Twitter -->
-<meta property="twitter:card" content={image === "/favicon.png" ? "summary" : "summary_large_image"} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:card" content="summary" />
+<meta property="twitter:image" content={imageURL} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={fullTitle} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:creator" content="Leander Furumo" />
