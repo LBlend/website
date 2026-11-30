@@ -14,6 +14,7 @@ import Stats from "@sections/home/Stats.astro";
 import VisitedPlaces from "@sections/home/VisitedPlaces.astro";
 import Microblog from "@sections/Microblog.astro";
 
+import Me from "@assets/images/me.jpg";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@consts";
 
 const locale = Astro.locals.locale;
@@ -22,7 +23,7 @@ const locale = Astro.locals.locale;
 <!doctype html>
 <html lang={locale}>
   <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} image={Me} />
   </head>
   <body class="flex flex-col gap-2">
     <div class="grid min-h-dvh grid-rows-[auto_1fr]">

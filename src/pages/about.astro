@@ -1,4 +1,5 @@
 ---
+import Me2025 from "@assets/images/me_2025.jpg";
 import { useTranslations } from "@i18n/index";
 import DefaultPage from "@layouts/DefaultPage.astro";
 import AboutCourses from "@sections/about/Courses.astro";
@@ -13,7 +14,7 @@ const locale = Astro.locals.locale;
 const t = useTranslations(locale);
 ---
 
-<DefaultPage title={t("about.title")} description="About me">
+<DefaultPage title={t("about.title")} description="About me" image={Me2025}>
   <main class="fade-in-section mx-auto grid max-w-6xl gap-24">
     <h1 class="text-center text-6xl font-bold">{t("about.pageTitle")}</h1>
     <AboutIntro />
