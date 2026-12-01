@@ -188,24 +188,28 @@ const discordMdToHtml = (post: MicroblogMessage) => {
     const siteLocale = section?.getAttribute("data-locale") || "en";
 
     // Map site locale codes to BCP 47 language tags with region for full localization
-    const localeMap: Record<string, string> = { en: "en-US", no: "nb-NO", ko: "ko-KR" };
-    const locale = localeMap[siteLocale] || siteLocale;
+    const localeMap: Record<string, string> = { no: "nb-NO", ko: "ko-KR" };
+    const formatter = new Intl.DateTimeFormat(localeMap[siteLocale] || siteLocale, {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    });
+    const format = siteLocale === "en" ? formatIso : (date: Date) => formatter.format(date);
 
     document.querySelectorAll("time[data-timestamp]").forEach((el) => {
       const timestamp = el.getAttribute("data-timestamp");
-      if (timestamp) {
-        const date = new Date(timestamp);
-        const formatter = new Intl.DateTimeFormat(locale, {
-          year: "numeric",
-          month: "numeric",
-          day: "numeric",
-          hour: "numeric",
-          minute: "numeric",
-          second: "numeric",
-        });
-        el.textContent = formatter.format(date);
-      }
+      if (timestamp) el.textContent = format(new Date(timestamp));
     });
+  }
+
+  function formatIso(date: Date) {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const time = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    return `${day} ${time}`;
   }
 
   initMicroblogDates();
