@@ -23,10 +23,10 @@ const { title, description, pubDate, updatedDate, tags, headings } = Astro.props
       <div class="prose">
         <div class="title">
           <div class="date">
-            <FormattedDate date={pubDate} />
+            <FormattedDate date={pubDate} full />
             {updatedDate && (
               <div class="last-updated-on">
-                Last updated on <FormattedDate date={updatedDate} />
+                Last updated on <FormattedDate date={updatedDate} full />
               </div>
             )}
           </div>

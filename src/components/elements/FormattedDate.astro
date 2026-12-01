@@ -1,16 +1,17 @@
 ---
 interface Props {
   date: Date;
+  full?: boolean;
 }
 
-const { date } = Astro.props;
+const { date, full = false } = Astro.props;
 const locale = Astro.locals.locale;
 ---
 
 <time datetime={date.toISOString()} title={date.toLocaleDateString(locale)}>
   {date.toLocaleDateString(locale, {
     year: "numeric",
-    month: "short",
+    month: full ? "long" : "short",
     day: "numeric",
   })}
 </time>
