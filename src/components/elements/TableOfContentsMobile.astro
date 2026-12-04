@@ -47,13 +47,14 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
     const nav = details.querySelector("nav");
 
-    const closeWithAnimation = () => {
+    const closeWithAnimation = (onClosed?: () => void) => {
       details.classList.add("closing");
       nav?.classList.add("closing");
       setTimeout(() => {
         details.open = false;
         details.classList.remove("closing");
         nav?.classList.remove("closing");
+        onClosed?.();
       }, 200);
     };
 
@@ -66,9 +67,19 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
       }
     });
 
-    details.querySelectorAll(".toc-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        closeWithAnimation();
+    // Collapsing the TOC shifts everything below it up, so scrolling to the heading
+    // before it has closed overshoots by the TOC's height. Close first, then scroll.
+    details.querySelectorAll<HTMLAnchorElement>(".toc-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const hash = link.getAttribute("href") ?? "";
+        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!target) return;
+
+        e.preventDefault();
+        closeWithAnimation(() => {
+          history.pushState(null, "", hash);
+          target.scrollIntoView();
+        });
       });
     });
   }
