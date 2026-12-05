@@ -59,6 +59,7 @@
     "playingGames": "Steam에서 게임 플레이",
     "clickingCircles": "osu!에서 원 클릭",
     "programming": "프로그래밍",
+    "flashcards": "Anki 플래시카드 공부",
     "movingAround": "올해 이동한 거리",
     "km": "km",
     "days": "일",
@@ -129,6 +130,33 @@
     "favouriteTvShow": "시리즈",
     "favouriteGame": "게임",
     "favouriteAlbum": "앨범"
+  },
+  "languageStats": {
+    "description": "배우고 있는 언어에 쓴 시간이에요. 지금은 Anki 플래시카드만 계산해요.",
+    "hoursStudied": "공부한 시간",
+    "hours": "{count}시간",
+    "activities": {
+      "anki": "Anki"
+    },
+    "cards": "Anki 카드",
+    "totalCards": "카드",
+    "cardStates": {
+      "new": "새 카드",
+      "learning": "학습 중",
+      "young": "어린 카드",
+      "mature": "익숙한 카드",
+      "suspended": "보류됨"
+    },
+    "reviews": "Anki 복습",
+    "pastYear": "최근 1년",
+    "dailyAverage": "하루 평균",
+    "daysStudied": "공부한 날",
+    "longestStreak": "최장 연속",
+    "currentStreak": "현재 연속",
+    "reviewCount": "복습 {count}회",
+    "dayCount": "{count}일",
+    "tooltip": "복습 {reviews}회, {minutes}분",
+    "noReviews": "복습 없음"
   },
   "notFound": {
     "title": "404: 찾을 수 없음!",

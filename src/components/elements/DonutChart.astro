@@ -1,0 +1,94 @@
+---
+// Part-to-whole donut with the total in the middle and a legend that lists every part's count and share.
+interface Segment {
+  label: string;
+  value: number;
+  color: string;
+}
+
+interface Props {
+  segments: Segment[];
+  centerLabel: string;
+  locale?: string;
+}
+
+const { segments, centerLabel, locale = "en" } = Astro.props;
+const total = segments.reduce((sum, segment) => sum + segment.value, 0);
+const number = new Intl.NumberFormat(locale);
+const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+
+const SIZE = 200;
+const R = 96; // outer radius
+const INNER = 62; // inner radius
+const c = SIZE / 2;
+const point = (radius: number, angle: number) =>
+  `${(c + radius * Math.cos(angle)).toFixed(2)} ${(c + radius * Math.sin(angle)).toFixed(2)}`;
+
+function arc(start: number, end: number) {
+  // A full circle cannot be one SVG arc, so stop just short of it
+  const stop = Math.min(end, start + 2 * Math.PI - 1e-4);
+  const large = stop - start > Math.PI ? 1 : 0;
+  return [
+    `M ${point(R, start)}`,
+    `A ${R} ${R} 0 ${large} 1 ${point(R, stop)}`,
+    `L ${point(INNER, stop)}`,
+    `A ${INNER} ${INNER} 0 ${large} 0 ${point(INNER, start)}`,
+    "Z",
+  ].join(" ");
+}
+
+let angle = -Math.PI / 2;
+const arcs = segments
+  .filter((segment) => segment.value > 0)
+  .map((segment) => {
+    const start = angle;
+    angle += (segment.value / total) * 2 * Math.PI;
+    return { ...segment, path: arc(start, angle) };
+  });
+---
+
+<div class="donut flex flex-wrap items-center justify-center gap-6">
+  <svg
+    viewBox={`0 0 ${SIZE} ${SIZE}`}
+    class="h-44 w-44 shrink-0"
+    role="img"
+    aria-label={`${number.format(total)} ${centerLabel}`}
+  >
+    {arcs.map((segment) => (
+      <path d={segment.path} fill={segment.color}>
+        <title>{`${segment.label}: ${number.format(segment.value)} (${percent.format(segment.value / total)})`}</title>
+      </path>
+    ))}
+    <text x={c} y={c - 4} text-anchor="middle" class="fill-white text-[28px] font-bold">
+      {number.format(total)}
+    </text>
+    <text x={c} y={c + 20} text-anchor="middle" class="fill-gray-400 text-[15px]">
+      {centerLabel}
+    </text>
+  </svg>
+  <ul class="grid gap-1 text-base">
+    {segments.map((segment) => (
+      <li class="flex items-center gap-2">
+        <span class="h-3 w-3 shrink-0 rounded-sm" style={`background: ${segment.color}`} />
+        <span class="text-gray-300">{segment.label}</span>
+        <span class="ml-auto pl-4 font-medium text-white tabular-nums">{number.format(segment.value)}</span>
+        <span class="w-14 text-right text-sm text-gray-400 tabular-nums">
+          {total > 0 ? percent.format(segment.value / total) : "–"}
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  /* 2px gap between segments in the card's colour */
+  .donut path {
+    stroke: var(--backgroundlight);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    transition: opacity 150ms;
+  }
+  .donut svg:hover path:not(:hover) {
+    opacity: 0.45;
+  }
+</style>

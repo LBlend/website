@@ -59,6 +59,7 @@
     "playingGames": "Spilt på Steam",
     "clickingCircles": "Brukt på osu!",
     "programming": "Programmering",
+    "flashcards": "Pugget flashcards i Anki",
     "movingAround": "Flyttet på meg i år",
     "km": " km",
     "days": " dager",
@@ -129,6 +130,33 @@
     "favouriteTvShow": "Serie",
     "favouriteGame": "Spill",
     "favouriteAlbum": "Album"
+  },
+  "languageStats": {
+    "description": "Tid jeg har brukt på språkene jeg lærer. Foreløpig telles bare flashcards i Anki.",
+    "hoursStudied": "Timer brukt",
+    "hours": "{count} t",
+    "activities": {
+      "anki": "Anki"
+    },
+    "cards": "Anki-kort",
+    "totalCards": "kort",
+    "cardStates": {
+      "new": "Nye",
+      "learning": "Læres",
+      "young": "Unge",
+      "mature": "Modne",
+      "suspended": "Suspendert"
+    },
+    "reviews": "Anki-repetisjoner",
+    "pastYear": "Siste år",
+    "dailyAverage": "Daglig snitt",
+    "daysStudied": "Dager med læring",
+    "longestStreak": "Lengste streak",
+    "currentStreak": "Nåværende streak",
+    "reviewCount": "{count} repetisjoner",
+    "dayCount": "{count} dager",
+    "tooltip": "{reviews} repetisjoner, {minutes} min",
+    "noReviews": "Ingen repetisjoner"
   },
   "notFound": {
     "title": "404: Fant ikke siden!",

@@ -70,6 +70,7 @@ export interface Translations {
     playingGames: string;
     clickingCircles: string;
     programming: string;
+    flashcards: string;
     movingAround: string;
     km: string;
     days: string;
@@ -140,6 +141,25 @@ export interface Translations {
     favouriteTvShow: string;
     favouriteGame: string;
     favouriteAlbum: string;
+  };
+  languageStats: {
+    description: string;
+    hoursStudied: string;
+    hours: string;
+    activities: { anki: string };
+    cards: string;
+    totalCards: string;
+    cardStates: { new: string; learning: string; young: string; mature: string; suspended: string };
+    reviews: string;
+    pastYear: string;
+    dailyAverage: string;
+    daysStudied: string;
+    longestStreak: string;
+    currentStreak: string;
+    reviewCount: string;
+    dayCount: string;
+    tooltip: string;
+    noReviews: string;
   };
   notFound: {
     title: string;

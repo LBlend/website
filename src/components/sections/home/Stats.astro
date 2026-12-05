@@ -53,6 +53,13 @@ const disclaimerLines = t("stats.disclaimer").split("\n");
     </div>
     <div class="mt-8 flex flex-wrap items-center justify-center gap-12">
       <Stat
+        stat={data.anki.hours}
+        text={t("stats.flashcards")}
+        suffix={t("stats.hours")}
+        decimalPlaces={0}
+        locale={locale}
+      />
+      <Stat
         stat={data.dawarich.distanceThisYearKm}
         text={t("stats.movingAround")}
         suffix={t("stats.km")}

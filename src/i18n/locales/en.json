@@ -59,6 +59,7 @@
     "playingGames": "Playing games on Steam",
     "clickingCircles": "Clicking circles in osu!",
     "programming": "Programming",
+    "flashcards": "Doing flashcards in Anki",
     "movingAround": "Moving around this year",
     "km": " km",
     "days": " days",
@@ -129,6 +130,33 @@
     "favouriteTvShow": "TV Show",
     "favouriteGame": "Game",
     "favouriteAlbum": "Album"
+  },
+  "languageStats": {
+    "description": "Time I have put into the languages I'm learning. For now only flashcards in Anki are counted.",
+    "hoursStudied": "Hours studied",
+    "hours": "{count} h",
+    "activities": {
+      "anki": "Anki"
+    },
+    "cards": "Anki cards",
+    "totalCards": "cards",
+    "cardStates": {
+      "new": "New",
+      "learning": "Learning",
+      "young": "Young",
+      "mature": "Mature",
+      "suspended": "Suspended"
+    },
+    "reviews": "Anki reviews",
+    "pastYear": "Past year",
+    "dailyAverage": "Daily average",
+    "daysStudied": "Days studied",
+    "longestStreak": "Longest streak",
+    "currentStreak": "Current streak",
+    "reviewCount": "{count} reviews",
+    "dayCount": "{count} days",
+    "tooltip": "{reviews} reviews, {minutes} min",
+    "noReviews": "No reviews"
   },
   "notFound": {
     "title": "404: Not found!",

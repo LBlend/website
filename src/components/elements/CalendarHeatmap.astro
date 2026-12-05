@@ -1,0 +1,180 @@
+---
+// GitHub-style activity calendar: one cell per day, weeks as columns (Monday first).
+// Tabs switch between the past year and each calendar year with activity. Drawn in the
+// browser from compact data, so years of history cost a few kB instead of thousands of SVG nodes.
+
+interface Props {
+  /** Days with activity: [date (YYYY-MM-DD), value, minutes] */
+  days: [string, number, number][];
+  /** Last day to show (YYYY-MM-DD) */
+  today: string;
+  /** Colour levels are relative to this (the average value on days with activity) */
+  average: number;
+  /** Tooltip for a day with activity; {value} and {minutes} are filled in */
+  tooltip: string;
+  emptyTooltip: string;
+  pastYear: string;
+  locale?: string;
+  label: string;
+}
+
+const { days, today, average, tooltip, emptyTooltip, pastYear, locale = "en", label } = Astro.props;
+const firstYear = days.length ? Number(days[0][0].slice(0, 4)) : Number(today.slice(0, 4));
+const years = Array.from(
+  { length: Number(today.slice(0, 4)) - firstYear + 1 },
+  (_, i) => Number(today.slice(0, 4)) - i,
+);
+const intlLocale = locale === "no" ? "nb" : locale;
+const tab =
+  "tab rounded-lg px-3 py-1 text-sm text-gray-400 transition-colors hover:bg-white/5 hover:text-white aria-pressed:bg-white/10 aria-pressed:font-medium aria-pressed:text-white";
+---
+
+<div
+  class="calendar grid grid-cols-[minmax(0,1fr)] gap-3"
+  data-days={JSON.stringify(days)}
+  data-today={today}
+  data-average={average}
+  data-tooltip={tooltip}
+  data-empty-tooltip={emptyTooltip}
+  data-locale={intlLocale}
+  data-label={label}
+>
+  <div class="flex flex-wrap gap-1" role="group">
+    <button type="button" class={tab} data-range="past" aria-pressed="true">
+      {pastYear}
+    </button>
+    {years.map((year) => (
+      <button type="button" class={tab} data-range={year} aria-pressed="false">
+        {year}
+      </button>
+    ))}
+  </div>
+  <div class="relative">
+    <div class="grid-scroll overflow-x-auto pb-1"></div>
+    <div class="cal-tooltip pointer-events-none absolute z-10 hidden rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg"></div>
+  </div>
+</div>
+
+<style>
+  .calendar {
+    /* One hue, dim to bright: the site's accent orange */
+    --level-0: rgb(255 255 255 / 0.06);
+    --level-1: #5c3612;
+    --level-2: #94561a;
+    --level-3: #d0781b;
+    --level-4: #ff9d2e;
+  }
+  .calendar :global(rect[data-i]:hover) {
+    stroke: white;
+    stroke-width: 1px;
+  }
+</style>
+
+<script>
+  const DAY = 24 * 60 * 60 * 1000;
+  const CELL = 11;
+  const STEP = 14;
+  const LEFT = 30; // room for weekday labels
+  const TOP = 18; // room for month labels
+  const COLORS = ["var(--level-0)", "var(--level-1)", "var(--level-2)", "var(--level-3)", "var(--level-4)"];
+
+  const toTime = (date: string) => Date.parse(`${date}T00:00:00Z`);
+  const toDate = (time: number) => new Date(time).toISOString().slice(0, 10);
+  const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+  function setup(root: HTMLElement) {
+    const data = root.dataset;
+    const days = new Map<string, [number, number]>(
+      (JSON.parse(data.days!) as [string, number, number][]).map(([date, value, minutes]) => [date, [value, minutes]]),
+    );
+    const today = toTime(data.today!);
+    const average = Number(data.average) || 1;
+    const locale = data.locale!;
+    const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+    const monthFormat = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+    const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+    const number = new Intl.NumberFormat(locale);
+    const scroll = root.querySelector<HTMLElement>(".grid-scroll")!;
+    const tooltip = root.querySelector<HTMLElement>(".cal-tooltip")!;
+
+    const level = (value: number) =>
+      value <= 0 ? 0 : value <= 0.5 * average ? 1 : value <= average ? 2 : value <= 1.5 * average ? 3 : 4;
+
+    function render(range: string) {
+      const year = Number(range);
+      const start = range === "past" ? today - 364 * DAY : Date.UTC(year, 0, 1);
+      const end = range === "past" ? today : Math.min(Date.UTC(year, 11, 31), today);
+      const last = range === "past" ? today : Date.UTC(year, 11, 31); // the grid always spans the whole year
+      const gridStart = start - ((new Date(start).getUTCDay() + 6) % 7) * DAY; // back to Monday
+      const columns = Math.floor((last - gridStart) / DAY / 7) + 1;
+      const width = LEFT + columns * STEP + 16; // room for the last month label
+      const height = TOP + 7 * STEP;
+
+      const parts: string[] = [];
+      for (const row of [0, 2, 4]) {
+        const label = weekdayFormat.format(Date.UTC(2024, 0, 1 + row)); // 2024-01-01 was a Monday
+        parts.push(`<text x="0" y="${TOP + row * STEP + CELL - 1}" class="label">${escape(label)}</text>`);
+      }
+      let i = 0;
+      for (let time = start; time <= end; time += DAY) {
+        const offset = Math.round((time - gridStart) / DAY);
+        const column = Math.floor(offset / 7);
+        const x = LEFT + column * STEP;
+        const date = toDate(time);
+        // Label each month at its first week; also the month the range starts in, unless it is half over
+        if (date.endsWith("-01") || (time === start && new Date(time).getUTCDate() <= 14)) {
+          parts.push(`<text x="${x}" y="${TOP - 6}" class="label">${escape(monthFormat.format(time))}</text>`);
+        }
+        const [value, minutes] = days.get(date) ?? [0, 0];
+        parts.push(
+          `<rect data-i="${i++}" data-date="${date}" data-value="${value}" data-minutes="${minutes}" x="${x}" y="${TOP + (offset % 7) * STEP}" width="${CELL}" height="${CELL}" rx="2" fill="${COLORS[level(value)]}"/>`,
+        );
+      }
+      // Fills the card's width; below its natural size it scrolls instead of shrinking
+      scroll.innerHTML = `<svg style="width: 100%; min-width: ${width}px; height: auto" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(data.label!)}">${parts.join("")}</svg>`;
+      scroll.scrollLeft = scroll.scrollWidth; // most recent weeks first on narrow screens
+    }
+
+    root.querySelectorAll<HTMLButtonElement>(".tab").forEach((tab) =>
+      tab.addEventListener("click", () => {
+        root.querySelectorAll(".tab").forEach((other) => other.setAttribute("aria-pressed", String(other === tab)));
+        tooltip.classList.add("hidden");
+        render(tab.dataset.range!);
+      }),
+    );
+
+    scroll.addEventListener("pointerover", (event) => {
+      const cell = (event.target as Element).closest?.("rect[data-date]") as SVGRectElement | null;
+      if (!cell) return;
+      const value = Number(cell.dataset.value);
+      const text =
+        value > 0
+          ? data
+              .tooltip!.replace("{value}", number.format(value))
+              .replace("{minutes}", number.format(Math.round(Number(cell.dataset.minutes))))
+          : data.emptyTooltip!;
+      tooltip.textContent = `${dateFormat.format(toTime(cell.dataset.date!))} · ${text}`;
+      tooltip.classList.remove("hidden");
+      const box = cell.getBoundingClientRect();
+      const parent = tooltip.parentElement!.getBoundingClientRect();
+      const left = Math.max(
+        0,
+        Math.min(box.left - parent.left + box.width / 2 - tooltip.offsetWidth / 2, parent.width - tooltip.offsetWidth),
+      );
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${box.top - parent.top - tooltip.offsetHeight - 6}px`;
+    });
+    scroll.addEventListener("pointerleave", () => tooltip.classList.add("hidden"));
+
+    render("past");
+  }
+
+  document.querySelectorAll<HTMLElement>(".calendar").forEach(setup);
+</script>
+
+<style is:global>
+  .calendar svg .label {
+    fill: rgb(156 163 175);
+    font-size: 10px;
+  }
+</style>

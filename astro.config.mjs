@@ -24,6 +24,7 @@ export default defineConfig({
       SCHEDULER_ENABLED: envField.boolean({ context: "server", access: "secret", optional: true }),
       ANILIST_URL: secret("https://graphql.anilist.co/"),
       ANILIST_USERNAME: secret(),
+      ANKI_STATS_URL: secret(),
       DAWARICH_URL: secret("https://location.furumo.eu/"),
       DAWARICH_API_KEY: secret(),
       DISCORD_BOT_TOKEN: secret(),

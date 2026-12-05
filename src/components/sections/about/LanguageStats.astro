@@ -1,0 +1,108 @@
+---
+import CalendarHeatmap from "@elements/CalendarHeatmap.astro";
+import DonutChart from "@elements/DonutChart.astro";
+import { useTranslations } from "@i18n/index";
+import { getLanguageStats } from "@lib/languageStats";
+import { cardStates } from "@lib/sources/anki";
+
+const locale = Astro.locals.locale;
+const t = useTranslations(locale);
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const oneDecimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+const hours = (value: number) => t("languageStats.hours", { count: (value < 10 ? oneDecimal : number).format(value) });
+
+// Card states in Anki's order; colours checked for colour-blind separation on the card background
+const stateColors = {
+  new: "#338ced",
+  learning: "#e76624",
+  young: "#00a888",
+  mature: "#9887ef",
+  suspended: "#d28e05",
+};
+
+const stats = (await getLanguageStats()).filter((entry) => entry.hours.total > 0 || entry.anki);
+---
+
+{stats.length > 0 && (
+  <>
+    <p id="language-stats">{t("languageStats.description")}</p>
+
+    {stats.map(({ language, hours: time, anki }) => (
+      <article class="fade-in-section bg-backgroundlight grid grid-cols-[minmax(0,1fr)] gap-8 rounded-2xl border border-slate-800 p-6">
+        <header class="flex items-center gap-3">
+          {language.flag && <language.flag class="h-8 w-10 rounded-sm" />}
+          <h3 class="text-xl font-bold text-white">{language.name}</h3>
+        </header>
+
+        <div class="grid items-center gap-8 md:grid-cols-[1fr_2fr]">
+          <div class="grid gap-2">
+            <p class="text-sm text-gray-400">{t("languageStats.hoursStudied")}</p>
+            <p class="text-4xl font-bold text-white">{hours(time.total)}</p>
+            <ul class="grid max-w-60 gap-1">
+              {time.byActivity.map(({ activity, hours: activityHours }) => (
+                <li class="flex justify-between gap-4 text-base">
+                  <span>{t(`languageStats.activities.${activity}`)}</span>
+                  <span class="font-medium text-white tabular-nums">{hours(activityHours)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {anki && (
+            <div class="grid gap-3">
+              <p class="text-sm text-gray-400">{t("languageStats.cards")}</p>
+              <DonutChart
+                centerLabel={t("languageStats.totalCards")}
+                locale={locale}
+                segments={cardStates.map((state) => ({
+                  label: t(`languageStats.cardStates.${state}`),
+                  value: anki.cards[state],
+                  color: stateColors[state],
+                }))}
+              />
+            </div>
+          )}
+        </div>
+
+        {anki && (
+          <div class="grid grid-cols-[minmax(0,1fr)] gap-4">
+            <p class="text-sm text-gray-400">{t("languageStats.reviews")}</p>
+            <CalendarHeatmap
+              days={anki.days}
+              today={anki.today}
+              average={anki.summary.dailyAverage}
+              tooltip={t("languageStats.tooltip", { reviews: "{value}" })}
+              emptyTooltip={t("languageStats.noReviews")}
+              pastYear={t("languageStats.pastYear")}
+              locale={locale}
+              label={`${t("languageStats.reviews")}: ${language.name}`}
+            />
+            <dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {[
+                [
+                  t("languageStats.dailyAverage"),
+                  t("languageStats.reviewCount", { count: number.format(anki.summary.dailyAverage) }),
+                ],
+                [t("languageStats.daysStudied"), percent.format(anki.summary.daysStudied)],
+                [
+                  t("languageStats.longestStreak"),
+                  t("languageStats.dayCount", { count: number.format(anki.summary.longestStreak) }),
+                ],
+                [
+                  t("languageStats.currentStreak"),
+                  t("languageStats.dayCount", { count: number.format(anki.summary.currentStreak) }),
+                ],
+              ].map(([term, value]) => (
+                <div class="grid gap-0.5">
+                  <dt class="text-sm text-gray-400">{term}</dt>
+                  <dd class="text-lg font-bold text-white">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </article>
+    ))}
+  </>
+)}

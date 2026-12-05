@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from "@i18n/index";
+import LanguageStats from "./LanguageStats.astro";
 
 const locale = Astro.locals.locale;
 const t = useTranslations(locale);
@@ -48,4 +49,6 @@ import UkFlag from "@assets/icons/uk.svg";
   </ul>
 
   <p>{t("about.languagesDesc")}</p>
+
+  <LanguageStats />
 </section>
