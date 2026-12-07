@@ -164,7 +164,16 @@ const tab =
       tooltip.style.left = `${left}px`;
       tooltip.style.top = `${box.top - parent.top - tooltip.offsetHeight - 6}px`;
     });
-    scroll.addEventListener("pointerleave", () => tooltip.classList.add("hidden"));
+    const hide = () => tooltip.classList.add("hidden");
+    // A touch "leaves" as soon as the finger lifts, so only a mouse hides the tooltip on leave;
+    // on touch it stays until a tap elsewhere or the calendar scrolls away from it
+    scroll.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") hide();
+    });
+    scroll.addEventListener("scroll", hide, { passive: true });
+    document.addEventListener("pointerdown", (event) => {
+      if (!(event.target as Element).closest?.("rect[data-date]") || !scroll.contains(event.target as Node)) hide();
+    });
 
     render("past");
   }
