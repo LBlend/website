@@ -49,7 +49,8 @@ const locale = Astro.locals.locale;
           <RecentlyLikedMedia />
         </div>
       </main>
-      <aside class="fade-in-section col-span-3 mx-4 my-18 flex flex-col gap-4 lg:sticky lg:top-8 lg:col-span-1 lg:mx-0 lg:my-0 lg:max-h-full lg:self-start">
+      <!-- contain-size keeps the songs from growing the row, so on desktop the aside is exactly as tall as main -->
+      <aside class="fade-in-section col-span-3 mx-4 my-18 flex max-h-dvh flex-col gap-4 lg:col-span-1 lg:mx-0 lg:my-0 lg:max-h-none lg:self-stretch lg:contain-size">
         <RecentlyLikedSongs />
       </aside>
     </div>
@@ -61,57 +62,6 @@ const locale = Astro.locals.locale;
 </html>
 
 <script>
-  // Set max height of recently liked songs section to match main section height
-  const mainSection = document.querySelector("main");
-  const recentlyLikedSongsSection = document.querySelector("aside");
-
-  function updateRecentlyLikedSongsHeight() {
-    if (mainSection && recentlyLikedSongsSection) {
-      if (window.innerWidth > 1024) {
-        const mainHeight = mainSection.offsetHeight;
-        recentlyLikedSongsSection.style.maxHeight = `${mainHeight}px`;
-      } else {
-        recentlyLikedSongsSection.style.maxHeight = `${window.innerHeight * 0.9}px`;
-      }
-    }
-  }
-
-  // Wait for all content to load, then set height
-  function initializeHeight() {
-    setTimeout(() => {
-      updateRecentlyLikedSongsHeight();
-      // Try again in case of slow loading content
-      setTimeout(updateRecentlyLikedSongsHeight, 1000);
-    }, 100);
-  }
-
-  // Use Intersection Observer to detect when main content is visible and settled
-  if (mainSection) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setTimeout(updateRecentlyLikedSongsHeight, 100);
-        }
-      });
-    });
-    observer.observe(mainSection);
-  }
-
-  // Initial setup
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeHeight);
-  } else {
-    initializeHeight();
-  }
-
-  // Handle window resize
-  window.addEventListener("resize", updateRecentlyLikedSongsHeight);
-
-  // Also try after page load
-  window.addEventListener("load", () => {
-    setTimeout(updateRecentlyLikedSongsHeight, 100);
-  });
-
   // Fade-in animation on scroll
   function initIndexFadeIn() {
     const fadeInObserver = new IntersectionObserver(
