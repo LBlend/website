@@ -46,7 +46,14 @@
     "zoomHint": "Use Ctrl + scroll to zoom the map",
     "sortBy": "Sort by",
     "sortName": "Name",
-    "sortFirstVisit": "First visited"
+    "sortFirstVisit": "First visited",
+    "flightStats": {
+      "title": "Flight log",
+      "flights": "Flights",
+      "distance": "Kilometres",
+      "hours": "Hours in the air",
+      "airports": "Airports"
+    }
   },
   "stats": {
     "title": "Stats",
@@ -61,6 +68,7 @@
     "programming": "Programming",
     "flashcards": "Doing flashcards in Anki",
     "movingAround": "Moving around this year",
+    "flying": "Sitting in planes",
     "km": " km",
     "days": " days",
     "hours": " hours"

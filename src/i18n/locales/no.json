@@ -46,7 +46,14 @@
     "zoomHint": "Bruk Ctrl + rulling for å zoome i kartet",
     "sortBy": "Sorter etter",
     "sortName": "Navn",
-    "sortFirstVisit": "Først besøkt"
+    "sortFirstVisit": "Først besøkt",
+    "flightStats": {
+      "title": "Flylogg",
+      "flights": "Flyvninger",
+      "distance": "Kilometer",
+      "hours": "Timer i lufta",
+      "airports": "Flyplasser"
+    }
   },
   "stats": {
     "title": "Statistikk",
@@ -61,6 +68,7 @@
     "programming": "Programmering",
     "flashcards": "Pugget flashcards i Anki",
     "movingAround": "Flyttet på meg i år",
+    "flying": "Sittet på fly",
     "km": " km",
     "days": " dager",
     "hours": " timer"

@@ -1,7 +1,6 @@
 ---
-import { Image } from "astro:assets";
-
 import { useTranslations } from "@i18n/index";
+import { getStats } from "@lib/stats";
 
 import { HEIGHT, SPHERE, WIDTH, getMap } from "./visitedPlaces";
 
@@ -9,6 +8,16 @@ const locale = Astro.locals.locale;
 const t = useTranslations(locale);
 
 const { countries, dots, visited } = getMap(locale);
+
+const { airtrail } = await getStats();
+const AIRTRAIL_SHARE_URL = "https://flights.furumo.eu/share/public-leander";
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const flightStats = [
+  [airtrail.flights, t("visitedPlaces.flightStats.flights")],
+  [airtrail.distanceKm, t("visitedPlaces.flightStats.distance")],
+  [airtrail.hours, t("visitedPlaces.flightStats.hours")],
+  [airtrail.airports, t("visitedPlaces.flightStats.airports")],
+] as const;
 
 const DOT_RADIUS = 4.5;
 ---
@@ -130,14 +139,27 @@ const DOT_RADIUS = 4.5;
       ))}
     </ul>
   </details>
-  <a href="https://my.flightradar24.com/LBlend" class="mx-auto w-fit lg:mx-0">
-    <Image
-      src="https://banners-my.flightradar24.com/LBlend.png"
-      alt="My Flightdiary.net profile"
-      width="320"
-      height="70"
-    />
-  </a>
+  {airtrail.flights > 0 && (
+    <section
+      class="relative mx-auto w-fit rounded-lg bg-gray-700/50 px-5 py-3 transition-colors has-hover:bg-gray-700/80 has-focus-visible:outline-2 has-focus-visible:outline-gray-400 lg:mx-0"
+      aria-labelledby="flight-stats-title"
+    >
+      <h3 id="flight-stats-title" class="mb-2 text-sm font-semibold text-gray-400">
+        {/* Stretched over the whole card, like the FlightRadar24 banner it replaces */}
+        <a href={AIRTRAIL_SHARE_URL} class="outline-none after:absolute after:inset-0">
+          {t("visitedPlaces.flightStats.title")} <span aria-hidden="true">↗</span>
+        </a>
+      </h3>
+      <dl class="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-4">
+        {flightStats.map(([value, label]) => (
+          <div class="flex flex-col-reverse">
+            <dt class="text-xs text-gray-400">{label}</dt>
+            <dd class="text-xl font-bold tabular-nums">{number.format(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
 </section>
 
 <style>

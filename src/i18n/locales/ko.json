@@ -46,7 +46,14 @@
     "zoomHint": "Ctrl + 스크롤로 지도를 확대/축소할 수 있어요",
     "sortBy": "정렬",
     "sortName": "이름순",
-    "sortFirstVisit": "처음 방문한 순"
+    "sortFirstVisit": "처음 방문한 순",
+    "flightStats": {
+      "title": "비행 기록",
+      "flights": "비행",
+      "distance": "킬로미터",
+      "hours": "비행 시간",
+      "airports": "공항"
+    }
   },
   "stats": {
     "title": "통계",
@@ -61,6 +68,7 @@
     "programming": "프로그래밍",
     "flashcards": "Anki 플래시카드 공부",
     "movingAround": "올해 이동한 거리",
+    "flying": "비행기 탑승",
     "km": "km",
     "days": "일",
     "hours": "시간"

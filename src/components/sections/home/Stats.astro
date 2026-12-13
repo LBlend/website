@@ -66,6 +66,13 @@ const disclaimerLines = t("stats.disclaimer").split("\n");
         decimalPlaces={0}
         locale={locale}
       />
+      <Stat
+        stat={data.airtrail.hours}
+        text={t("stats.flying")}
+        suffix={t("stats.hours")}
+        decimalPlaces={0}
+        locale={locale}
+      />
     </div>
   </div>
   <div class="text-center font-light italic">

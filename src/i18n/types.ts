@@ -58,6 +58,13 @@ export interface Translations {
     zoomOut: string;
     resetZoom: string;
     zoomHint: string;
+    flightStats: {
+      title: string;
+      flights: string;
+      distance: string;
+      hours: string;
+      airports: string;
+    };
   };
   stats: {
     title: string;
@@ -72,6 +79,7 @@ export interface Translations {
     programming: string;
     flashcards: string;
     movingAround: string;
+    flying: string;
     km: string;
     days: string;
     hours: string;
